@@ -202,6 +202,12 @@ keys and `${r}` shows the variant, not its text. `hot check` warns with
 but not the variant, such as an argument or a declared return type. Bind the
 payload in the arm instead.
 
+A variant that holds a record reads as that record. With `Status enum {
+Open(Ask) }`, a parameter, return type or annotated binding that declares `Ask`
+takes a `Status.Open` as it is: constraints checked, still the variant.
+`Ask(status)` and a record field (`Holder(ask: status)`) build the `Ask`
+itself. `is-type`, `match` arms and overload dispatch stay exact.
+
 ### Exhaustiveness
 
 A `match` on a closed `enum` must cover every variant or include a `_` /
@@ -345,7 +351,6 @@ process fn (result: Result): Str {
     message match result {
         Result.Ok => { `Success: ${result}` }
         Result.Err => { `Error: ${result}` }
-        _ => { `Unknown: ${result}` }
     }
     message
 }
@@ -540,7 +545,6 @@ process fn (request: Request): Response {
     response match validated {
         Result.Ok => { Response.success(validated) }
         Result.Err => { Response.error(validated) }
-        _ => { Response.error(validated) }
     }
 
     response
